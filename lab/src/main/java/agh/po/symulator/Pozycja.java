@@ -14,8 +14,32 @@ public class Pozycja {
         this.y += deltaY;
     }
 
+    public void przemiesc(Pozycja cel, double v, double dt) {
+        if (v <= 0 || dt <= 0) {
+            return; // Brak ruchu przy zerowej prędkości lub zerowym czasie
+        }
+
+        double dx = cel.getX() - this.x;
+        double dy = cel.getY() - this.y;
+        double odleglosc = Math.sqrt(dx * dx + dy * dy);
+
+        // Dystans możliwy do pokonania w czasie dt
+        double dystansKroku = v * dt;
+
+        if (dystansKroku >= odleglosc) {
+            // Dotarliśmy do celu (nie przekraczamy go)
+            this.x = cel.getX();
+            this.y = cel.getY();
+        } else {
+            // Przesunięcie proporcjonalne w kierunku celu (cosinus i sinus kąta)
+            double deltaX = dystansKroku * (dx / odleglosc);
+            double deltaY = dystansKroku * (dy / odleglosc);
+            aktualizujPozycje(deltaX, deltaY);
+        }
+    }
+
     public String getPozycja() {
-        return "(" + x + ", " + y + ")";
+        return String.format("(%.2f, %.2f)", x, y);
     }
 
     public double getX() {

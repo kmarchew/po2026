@@ -7,7 +7,6 @@ public class Samochod {
     private double predkoscMax;
     private Silnik silnik;
     private SkrzyniaBiegow skrzynia;
-    private Sprzeglo sprzeglo;
     private Pozycja aktualnaPozycja;
 
     public Samochod(String nrRejest, String model, double predkoscMax, Silnik silnik, SkrzyniaBiegow skrzynia, Pozycja aktualnaPozycja) {
@@ -31,11 +30,12 @@ public class Samochod {
         if (stanWlaczenia) {
             stanWlaczenia = false;
             silnik.zatrzymaj();
+            skrzynia.zerujBieg();
         }
     }
 
     public void jedzDo(Pozycja cel) {
-        if (!stanWlaczenia || skrzynia.getAktualnyBieg() == 0) {
+        if (!stanWlaczenia || skrzynia.getAktBieg() == 0) {
             System.out.println("Samochód nie może ruszyć (silnik wyłączony lub skrzynia na luzie).");
             return;
         }
@@ -51,11 +51,11 @@ public class Samochod {
     }
 
     public double getAktPredkosc() {
-        if (!stanWlaczenia || skrzynia.getAktualnyBieg() == 0) {
+        if (!stanWlaczenia || skrzynia.getAktBieg() == 0) {
             return 0.0;
         }
         // Obliczenie prędkości na podstawie obrotów i przełożenia z ograniczeniem do predkoscMax
-        double obliczonaPredkosc = (silnik.getAktualneObroty() / 100.0) * skrzynia.getAktualnyBieg() * 2.5;
+        double obliczonaPredkosc = (silnik.getObroty() / 100.0) * skrzynia.getAktBieg() * 2.5;
         return Math.min(obliczonaPredkosc, predkoscMax);
     }
 

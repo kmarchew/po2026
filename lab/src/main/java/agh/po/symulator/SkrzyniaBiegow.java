@@ -15,25 +15,56 @@ public class SkrzyniaBiegow extends Komponent {
     }
 
     public void zwiekszBieg() {
-        this.aktualnyBieg += 1;
-        System.out.println("Zmieniono bieg na wyższy");
+        if (sprzeglo.isStanSprzegla()) {
+            if (aktualnyBieg < iloscBiegow) {
+                aktualnyBieg++;
+                aktualizujPrzelozenie();
+                System.out.println("Wrzucono bieg: " + aktualnyBieg);
+            } else {
+                System.out.println("Osiągnięto maksymalny bieg!");
+            }
+        } else {
+            System.out.println("Błąd: Wciśnij sprzęgło przed zmianą biegu!");
+        }
     }
 
     public void zmniejszBieg() {
-        this.aktualnyBieg -= 1;
-        System.out.println("Zmieniono bieg na niższy");
+        if (sprzeglo.isStanSprzegla()) {
+            if (aktualnyBieg > 0) {
+                aktualnyBieg--;
+                aktualizujPrzelozenie();
+                System.out.println("Zredukowano bieg do: " + aktualnyBieg);
+            } else {
+                System.out.println("Skrzynia jest już na luzie (0).");
+            }
+        } else {
+            System.out.println("Błąd: Wciśnij sprzęgło przed zmianą biegu!");
+        }
     }
 
-    public int getAktualnyBieg(){
+    public void zerujBieg() {
+        this.aktualnyBieg = 0;
+        this.aktualnePrzelozenie = 0.0;
+    }
+
+    private void aktualizujPrzelozenie() {
+        // Przykładowe przełożenie zależne od biegu
+        if (aktualnyBieg == 0) {
+            aktualnePrzelozenie = 0.0;
+        } else {
+            aktualnePrzelozenie = 3.5 - (aktualnyBieg * 0.4);
+        }
+    }
+
+    public int getAktBieg() {
         return aktualnyBieg;
     }
 
-    public int getIloscBiegow(){
-        return iloscBiegow;
+    public double getAktPrzelozenie() {
+        return aktualnePrzelozenie;
     }
+
     public Sprzeglo getSprzeglo() {
         return sprzeglo;
     }
-
-
 }
