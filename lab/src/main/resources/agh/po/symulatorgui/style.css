@@ -1,0 +1,186 @@
+/* Bazowa czcionka dla całej aplikacji */
+.root {
+    -fx-font-family: "Fira Code", "Fira Code Bold", monospace;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-background-color: #0f172a;
+}
+
+/* Panel boczny (ScrollPane + VBox) */
+.side-scroll {
+    -fx-background: #0f172a;
+    -fx-background-color: #0f172a;
+    -fx-border-color: #1e293b;
+    -fx-border-width: 0 1 0 0;
+}
+
+.side-panel {
+    -fx-background-color: #0f172a;
+}
+
+/* Zwijane panele (TitledPane) jako karty */
+.titled-pane {
+    -fx-text-fill: #f8fafc;
+}
+
+.titled-pane > .title {
+    -fx-background-color: #1e293b;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-color: #334155;
+    -fx-border-radius: 8 8 0 0;
+    -fx-padding: 8 10 8 10;
+}
+
+.titled-pane:collapsed > .title {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+.titled-pane > .title > .text {
+    -fx-font-family: "Fira Code", "Fira Code Bold", monospace;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-fill: #f8fafc;
+}
+
+.titled-pane > .title > .arrow-button .arrow {
+    -fx-background-color: #94a3b8;
+}
+
+.titled-pane > *.content {
+    -fx-background-color: #162032;
+    -fx-background-radius: 0 0 8 8;
+    -fx-border-color: #334155;
+    -fx-border-width: 0 1 1 1;
+    -fx-border-radius: 0 0 8 8;
+    -fx-padding: 10;
+}
+
+/* Etykiety i pola statusu */
+.field-label {
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 11.5px;
+}
+
+.status-field {
+    -fx-background-color: #0b1220;
+    -fx-text-fill: #e2e8f0;
+    -fx-border-color: #29384f;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 5 8 5 8;
+    -fx-highlight-fill: #38bdf8;
+    -fx-highlight-text-fill: #0f172a;
+}
+
+.status-field:focused {
+    -fx-border-color: #38bdf8;
+}
+
+/* Przyciski ogólne */
+.button {
+    -fx-background-color: #24344d;
+    -fx-text-fill: #f1f5f9;
+    -fx-background-radius: 6;
+    -fx-border-color: #3b5275;
+    -fx-border-radius: 6;
+    -fx-padding: 6 10 6 10;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #314769;
+    -fx-border-color: #60a5fa;
+}
+
+.button:pressed {
+    -fx-background-color: #1b283b;
+}
+
+/* Akcenty dla kluczowych akcji */
+.btn-start {
+    -fx-background-color: #14532d;
+    -fx-border-color: #22c55e;
+    -fx-text-fill: #dcfce7;
+}
+
+.btn-start:hover {
+    -fx-background-color: #166534;
+}
+
+.btn-stop {
+    -fx-background-color: #451a1a;
+    -fx-border-color: #ef4444;
+    -fx-text-fill: #fee2e2;
+}
+
+.btn-stop:hover {
+    -fx-background-color: #7f1d1d;
+}
+
+.btn-accent {
+    -fx-background-color: #1d4ed8;
+    -fx-border-color: #60a5fa;
+    -fx-text-fill: #eff6ff;
+}
+
+.btn-accent:hover {
+    -fx-background-color: #2563eb;
+}
+
+/* Górny pasek wyboru samochodu */
+.top-bar {
+    -fx-background-color: #131d31;
+    -fx-border-color: #1e293b;
+    -fx-border-width: 0 0 1 0;
+}
+
+.top-bar-label {
+    -fx-text-fill: #cbd5e1;
+}
+
+.combo-box {
+    -fx-background-color: #0b1220;
+    -fx-border-color: #334155;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #e2e8f0;
+    -fx-background-color: #0b1220;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #0b1220;
+    -fx-border-color: #334155;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #38bdf8;
+}
+
+/* Obszar mapy */
+.map-container {
+    -fx-background-color: linear-gradient(to bottom right, #142c24, #1b3b2f);
+    -fx-padding: 12;
+}
+
+.map-canvas {
+    -fx-background-color: #1a3a2e;
+    -fx-background-radius: 10;
+    -fx-border-color: #2f6b53;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+}
+
+.map-badge {
+    -fx-background-color: rgba(15, 23, 42, 0.78);
+    -fx-text-fill: #86efac;
+    -fx-background-radius: 6;
+    -fx-border-color: rgba(134, 239, 172, 0.35);
+    -fx-border-radius: 6;
+    -fx-padding: 4 10 4 10;
+    -fx-font-size: 11px;
+}
