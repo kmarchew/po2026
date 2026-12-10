@@ -67,11 +67,20 @@ public class Samochod {
         return model;
     }
 
+    public String getNrRejest() {
+        return nrRejest;
+    }
+
     public Silnik getSilnik() {
         return silnik;
     }
 
     public SkrzyniaBiegow getSkrzynia() {
         return skrzynia;
+    }
+
+    @Override
+    public String toString() {
+        return model + " (" + nrRejest + ")";
     }
 }

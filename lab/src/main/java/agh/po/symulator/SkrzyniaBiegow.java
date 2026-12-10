@@ -14,31 +14,27 @@ public class SkrzyniaBiegow extends Komponent {
         this.aktualnePrzelozenie = 0.0;
     }
 
-    public void zwiekszBieg() {
-        if (sprzeglo.isStanSprzegla()) {
-            if (aktualnyBieg < iloscBiegow) {
-                aktualnyBieg++;
-                aktualizujPrzelozenie();
-                System.out.println("Wrzucono bieg: " + aktualnyBieg);
-            } else {
-                System.out.println("Osiągnięto maksymalny bieg!");
-            }
+    public void zwiekszBieg() throws SamochodException {
+        if (!sprzeglo.isStanSprzegla()) {
+            throw new SamochodException("Nie można zwiększyć biegu – wciśnij najpierw sprzęgło!");
+        }
+        if (aktualnyBieg < iloscBiegow) {
+            aktualnyBieg++;
+            aktualizujPrzelozenie();
         } else {
-            System.out.println("Błąd: Wciśnij sprzęgło przed zmianą biegu!");
+            throw new SamochodException("Osiągnięto już maksymalny bieg (" + iloscBiegow + ")!");
         }
     }
 
-    public void zmniejszBieg() {
-        if (sprzeglo.isStanSprzegla()) {
-            if (aktualnyBieg > 0) {
-                aktualnyBieg--;
-                aktualizujPrzelozenie();
-                System.out.println("Zredukowano bieg do: " + aktualnyBieg);
-            } else {
-                System.out.println("Skrzynia jest już na luzie (0).");
-            }
+    public void zmniejszBieg() throws SamochodException {
+        if (!sprzeglo.isStanSprzegla()) {
+            throw new SamochodException("Nie można zmniejszyć biegu – wciśnij najpierw sprzęgło!");
+        }
+        if (aktualnyBieg > 0) {
+            aktualnyBieg--;
+            aktualizujPrzelozenie();
         } else {
-            System.out.println("Błąd: Wciśnij sprzęgło przed zmianą biegu!");
+            throw new SamochodException("Skrzynia jest już na biegu jałowym (0)!");
         }
     }
 

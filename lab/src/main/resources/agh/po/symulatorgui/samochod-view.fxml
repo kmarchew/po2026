@@ -18,7 +18,8 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            stylesheets="@style.css">
+            stylesheets="@style.css"
+            fx:controller="agh.po.symulatorgui.SamochodController">
 
     <!-- Lewa kolumna: karty statusu i sterowania -->
     <left>
