@@ -1,5 +1,8 @@
 package agh.po.symulator;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Samochod {
     private boolean stanWlaczenia;
     private String nrRejest;
@@ -8,6 +11,22 @@ public class Samochod {
     private Silnik silnik;
     private SkrzyniaBiegow skrzynia;
     private Pozycja aktualnaPozycja;
+
+    private final List<SamochodListener> listeners = new ArrayList<>();
+
+    public void addListener(SamochodListener l) {
+        listeners.add(l);
+    }
+
+    public void removeListener(SamochodListener l) {
+        listeners.remove(l);
+    }
+
+    private void notifyListeners() {
+        for (SamochodListener l : listeners) {
+            l.update();
+        }
+    }
 
     public Samochod(String nrRejest, String model, double predkoscMax, Silnik silnik, SkrzyniaBiegow skrzynia, Pozycja aktualnaPozycja) {
         this.nrRejest = nrRejest;
@@ -23,6 +42,7 @@ public class Samochod {
         if (!stanWlaczenia) {
             stanWlaczenia = true;
             silnik.uruchom();
+            notifyListeners();
         }
     }
 
@@ -31,7 +51,39 @@ public class Samochod {
             stanWlaczenia = false;
             silnik.zatrzymaj();
             skrzynia.zerujBieg();
+            notifyListeners();
         }
+    }
+
+    // --- Metody opakowujące (powiadamiają obserwatorów) ---
+    public void zwiekszBieg() throws SamochodException {
+        skrzynia.zwiekszBieg();
+        notifyListeners();
+    }
+
+    public void zmniejszBieg() throws SamochodException {
+        skrzynia.zmniejszBieg();
+        notifyListeners();
+    }
+
+    public void zwiekszObroty() {
+        silnik.zwiekszObroty();
+        notifyListeners();
+    }
+
+    public void zmniejszObroty() {
+        silnik.zmniejszObroty();
+        notifyListeners();
+    }
+
+    public void wcisnijSprzeglo() {
+        skrzynia.getSprzeglo().wcisnij();
+        notifyListeners();
+    }
+
+    public void zwolnijSprzeglo() {
+        skrzynia.getSprzeglo().zwolnij();
+        notifyListeners();
     }
 
     public void jedzDo(Pozycja cel) {
@@ -43,6 +95,7 @@ public class Samochod {
         double deltaY = cel.getY() - aktualnaPozycja.getY();
         aktualnaPozycja.aktualizujPozycje(deltaX, deltaY);
         System.out.println("Samochód " + model + " dojechał do pozycji: " + aktualnaPozycja.getPozycja());
+        notifyListeners();
     }
 
     public double getWaga() {
@@ -51,7 +104,7 @@ public class Samochod {
     }
 
     public double getAktPredkosc() {
-        if (!stanWlaczenia || skrzynia.getAktBieg() == 0) {
+        if (!stanWlaczenia || skrzynia.getAktBieg() == 0 || skrzynia.getSprzeglo().isStanSprzegla()) {
             return 0.0;
         }
         // Obliczenie prędkości na podstawie obrotów i przełożenia z ograniczeniem do predkoscMax

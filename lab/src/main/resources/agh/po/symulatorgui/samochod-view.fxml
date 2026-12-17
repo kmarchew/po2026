@@ -55,8 +55,8 @@
                         </GridPane>
 
                         <HBox spacing="8">
-                            <Button fx:id="startButton" text="Włącz" styleClass="btn-start" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="stopButton" text="Wyłącz" styleClass="btn-stop" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="startButton" onAction="#onStartButton" text="Włącz" styleClass="btn-start" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="stopButton" onAction="#onStopButton" text="Wyłącz" styleClass="btn-stop" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                         </HBox>
                     </VBox>
                 </TitledPane>
@@ -78,8 +78,8 @@
                         </GridPane>
 
                         <HBox spacing="8">
-                            <Button fx:id="gearUpButton" text="Bieg +" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="gearDownButton" text="Bieg -" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="gearUpButton" onAction="#onGearUpButton" text="Bieg +" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="gearDownButton" onAction="#onGearDownButton" text="Bieg -" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                         </HBox>
                     </VBox>
                 </TitledPane>
@@ -101,8 +101,8 @@
                         </GridPane>
 
                         <HBox spacing="8">
-                            <Button fx:id="accelerateButton" text="+ Gaz" styleClass="btn-accent" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="brakeButton" text="- Gaz" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="accelerateButton" onAction="#onGasUpButton" text="+ Gaz" styleClass="btn-accent" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="brakeButton" onAction="#onGasDownButton" text="- Gaz" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                         </HBox>
                     </VBox>
                 </TitledPane>
@@ -124,8 +124,8 @@
                         </GridPane>
 
                         <HBox spacing="8">
-                            <Button fx:id="pressClutchButton" text="Wciśnij" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="releaseClutchButton" text="Zwolnij" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="pressClutchButton" onAction="#onClutchPressButton" text="Wciśnij" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="releaseClutchButton" onAction="#onClutchReleaseButton" text="Zwolnij" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                         </HBox>
                     </VBox>
                 </TitledPane>

@@ -14,7 +14,7 @@ import javafx.scene.layout.Pane;
 
 import java.net.URL;
 
-public class SamochodController {
+public class SamochodController implements SamochodListener {
 
     // --- Aktywny model i lista samochodów ---
     private Samochod samochod;
@@ -61,6 +61,22 @@ public class SamochodController {
     @FXML private ImageView carImageView;
     @FXML private Button driveButton;
 
+    @Override
+    public void update() {
+        refresh();
+    }
+
+    private void ustawAktywny(Samochod nowy) {
+        if (samochod != null) {
+            samochod.removeListener(this);
+        }
+        samochod = nowy;
+        if (samochod != null) {
+            samochod.addListener(this);
+        }
+        refresh();
+    }
+
     @FXML
     public void initialize() {
         // 1. Wczytanie ikony samochodu (jeśli plik istnieje w resources/images/car.png)
@@ -90,34 +106,27 @@ public class SamochodController {
 
         if (carComboBox != null) {
             carComboBox.setItems(samochody);
+            carComboBox.setOnAction(event ->
+                    ustawAktywny(carComboBox.getSelectionModel().getSelectedItem()));
             carComboBox.getSelectionModel().selectFirst();
-            samochod = carComboBox.getSelectionModel().getSelectedItem();
-
-            carComboBox.setOnAction(event -> {
-                samochod = carComboBox.getSelectionModel().getSelectedItem();
-                refresh();
-            });
+            ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
         } else {
-            samochod = ford;
+            ustawAktywny(ford);
         }
-
-        refresh();
     }
 
-    // --- Akcje samochodu ---
+    // --- Akcje samochodu (bez ręcznego refresh()) ---
 
     @FXML
     private void onStartButton() {
         if (samochod == null) return;
         samochod.wlacz();
-        refresh();
     }
 
     @FXML
     private void onStopButton() {
         if (samochod == null) return;
         samochod.wylacz();
-        refresh();
     }
 
     // --- Akcje skrzyni biegów (z obsługą wyjątków w Alert) ---
@@ -126,22 +135,20 @@ public class SamochodController {
     private void onGearUpButton() {
         if (samochod == null) return;
         try {
-            samochod.getSkrzynia().zwiekszBieg();
+            samochod.zwiekszBieg();
         } catch (SamochodException e) {
             pokazBlad(e.getMessage());
         }
-        refresh();
     }
 
     @FXML
     private void onGearDownButton() {
         if (samochod == null) return;
         try {
-            samochod.getSkrzynia().zmniejszBieg();
+            samochod.zmniejszBieg();
         } catch (SamochodException e) {
             pokazBlad(e.getMessage());
         }
-        refresh();
     }
 
     // --- Akcje silnika (gaz) ---
@@ -149,15 +156,13 @@ public class SamochodController {
     @FXML
     private void onGasUpButton() {
         if (samochod == null) return;
-        samochod.getSilnik().zwiekszObroty();
-        refresh();
+        samochod.zwiekszObroty();
     }
 
     @FXML
     private void onGasDownButton() {
         if (samochod == null) return;
-        samochod.getSilnik().zmniejszObroty();
-        refresh();
+        samochod.zmniejszObroty();
     }
 
     // --- Akcje sprzęgła ---
@@ -165,15 +170,13 @@ public class SamochodController {
     @FXML
     private void onClutchPressButton() {
         if (samochod == null) return;
-        samochod.getSkrzynia().getSprzeglo().wcisnij();
-        refresh();
+        samochod.wcisnijSprzeglo();
     }
 
     @FXML
     private void onClutchReleaseButton() {
         if (samochod == null) return;
-        samochod.getSkrzynia().getSprzeglo().zwolnij();
-        refresh();
+        samochod.zwolnijSprzeglo();
     }
 
     // --- Zadanie dodatkowe: jazda w stronę celu ---
@@ -196,14 +199,13 @@ public class SamochodController {
         if (!samochody.isEmpty()) {
             if (carComboBox != null) {
                 carComboBox.getSelectionModel().selectFirst();
-                samochod = carComboBox.getSelectionModel().getSelectedItem();
+                ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
             } else {
-                samochod = samochody.get(0);
+                ustawAktywny(samochody.get(0));
             }
         } else {
-            samochod = null;
+            ustawAktywny(null);
         }
-        refresh();
     }
 
     // --- Odświeżanie całego widoku na podstawie modelu ---
@@ -217,7 +219,7 @@ public class SamochodController {
 
         if (carImageView != null) {
             carImageView.setVisible(true);
-            aktualizujIkoneSamochodu(); // <--- zmiana obrazka przy każdym odświeżeniu / zmianie auta
+            aktualizujIkoneSamochodu();
         }
 
         // 1. Dane ogólne samochodu
@@ -249,7 +251,7 @@ public class SamochodController {
     }
 
     private void aktualizujIkoneSamochodu() {
-        String sciezkaIkony = "/images/car.png"; // domyślna ikona
+        String sciezkaIkony = "/images/car.png";
         String modelLower = samochod.getModel().toLowerCase();
 
         if (modelLower.contains("ford")) {
@@ -259,7 +261,6 @@ public class SamochodController {
         }
 
         URL imageUrl = getClass().getResource(sciezkaIkony);
-        // Fallback do car.png, jeśli brakuje konkretnego pliku (np. fiat.png)
         if (imageUrl == null) {
             imageUrl = getClass().getResource("/images/car.png");
         }

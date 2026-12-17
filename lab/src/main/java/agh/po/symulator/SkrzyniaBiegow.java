@@ -24,6 +24,7 @@ public class SkrzyniaBiegow extends Komponent {
         } else {
             throw new SamochodException("Osiągnięto już maksymalny bieg (" + iloscBiegow + ")!");
         }
+
     }
 
     public void zmniejszBieg() throws SamochodException {

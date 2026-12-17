@@ -1,5 +1,6 @@
 package agh.po.lab3.symulator;
 
+import agh.po.symulator.SamochodException;
 import agh.po.symulator.SkrzyniaBiegow;
 import agh.po.symulator.Sprzeglo;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +19,7 @@ class SkrzyniaBiegowTest {
     }
 
     @Test
-    void testZmianaBieguBezSprzeglaZablokowana() {
+    void testZmianaBieguBezSprzeglaZablokowana() throws SamochodException {
         // Sprzęgło domyślnie jest zwolnione (false)
         skrzynia.zwiekszBieg();
         assertEquals(0, skrzynia.getAktBieg(), "Nie powinno dać się wrzucić biegu bez wciśnięcia sprzęgła");
