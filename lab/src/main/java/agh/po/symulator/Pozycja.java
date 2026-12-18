@@ -9,12 +9,12 @@ public class Pozycja {
         this.y = y;
     }
 
-    public void aktualizujPozycje(double deltaX, double deltaY) {
+    public synchronized void aktualizujPozycje(double deltaX, double deltaY) {
         this.x += deltaX;
         this.y += deltaY;
     }
 
-    public void przemiesc(Pozycja cel, double v, double dt) {
+    public synchronized void przemiesc(Pozycja cel, double v, double dt) {
         if (v <= 0 || dt <= 0) {
             return; // Brak ruchu przy zerowej prędkości lub zerowym czasie
         }
@@ -38,15 +38,24 @@ public class Pozycja {
         }
     }
 
-    public String getPozycja() {
+    public synchronized boolean rowna(Pozycja inna) {
+        if (inna == null) {
+            return false;
+        }
+        double tolerancja = 0.001;
+        return Math.abs(this.x - inna.getX()) < tolerancja
+                && Math.abs(this.y - inna.getY()) < tolerancja;
+    }
+
+    public synchronized String getPozycja() {
         return String.format("(%.2f, %.2f)", x, y);
     }
 
-    public double getX() {
+    public synchronized double getX() {
         return x;
     }
 
-    public double getY() {
+    public synchronized double getY() {
         return y;
     }
 }

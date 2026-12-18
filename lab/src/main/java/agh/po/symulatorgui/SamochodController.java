@@ -1,9 +1,12 @@
 package agh.po.symulatorgui;
 
 import agh.po.symulator.*;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -11,7 +14,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.net.URL;
 
 public class SamochodController implements SamochodListener {
@@ -19,16 +24,18 @@ public class SamochodController implements SamochodListener {
     // --- Aktywny model i lista samochodów ---
     private Samochod samochod;
     private ObservableList<Samochod> samochody = FXCollections.observableArrayList();
+    private String aktualnaSciezkaIkony;
 
     // --- Górny pasek: wybór i zarządzanie samochodami ---
     @FXML private ComboBox<Samochod> carComboBox;
-    @FXML private Button deleteCarButton;
+    @FXML private Button removeCarButton;
 
     // --- Panel Samochód ---
     @FXML private TextField modelTextField;
-    @FXML private TextField regNumberTextField;
+    @FXML private TextField plateTextField;
     @FXML private TextField weightTextField;
     @FXML private TextField speedTextField;
+    @FXML private TextField engineRunningTextField;
     @FXML private Button startButton;
     @FXML private Button stopButton;
 
@@ -63,7 +70,7 @@ public class SamochodController implements SamochodListener {
 
     @Override
     public void update() {
-        refresh();
+        Platform.runLater(() -> refresh());
     }
 
     private void ustawAktywny(Samochod nowy) {
@@ -79,8 +86,8 @@ public class SamochodController implements SamochodListener {
 
     @FXML
     public void initialize() {
-        // 1. Wczytanie ikony samochodu (jeśli plik istnieje w resources/images/car.png)
-        URL imageUrl = getClass().getResource("/images/car.png");
+        // 1. Wczytanie domyślnej ikony samochodu
+        URL imageUrl = getClass().getResource("/images/car1.png");
         if (imageUrl != null && carImageView != null) {
             carImageView.setImage(new Image(imageUrl.toExternalForm()));
         }
@@ -91,7 +98,7 @@ public class SamochodController implements SamochodListener {
                 new Silnik("1.5 Ecoboost", 300.0, 36000.0, "Ford", "169A4000", 6000),
                 new SkrzyniaBiegow("Manual 6", 85.0, 2500.0, "Ford", "C514", 5,
                         new Sprzeglo("Sprzęgło standard", 12.0, 600.0, "Volvo", "V1")),
-                new Pozycja(30.0, 20.0)
+                new Pozycja(50.0, 60.0)
         );
 
         Samochod audi = new Samochod(
@@ -99,7 +106,7 @@ public class SamochodController implements SamochodListener {
                 new Silnik("3.0 V6 TFSI", 1850.0, 18000.0, "Audi", "CREC", 7000),
                 new SkrzyniaBiegow("S-Tronic 6", 55.0, 7500.0, "ZF", "6HP", 6,
                         new Sprzeglo("Sprzęgło sport", 12.0, 1500.0, "Sachs", "Performance")),
-                new Pozycja(20.0, 20.0)
+                new Pozycja(80.0, 80.0)
         );
 
         samochody.addAll(ford, audi);
@@ -112,6 +119,16 @@ public class SamochodController implements SamochodListener {
             ustawAktywny(carComboBox.getSelectionModel().getSelectedItem());
         } else {
             ustawAktywny(ford);
+        }
+
+        // 3. Kliknięcie na mapie ustawia nowy cel jazdy
+        if (mapPane != null) {
+            mapPane.setOnMouseClicked(event -> {
+                if (samochod != null) {
+                    Pozycja cel = new Pozycja(event.getX(), event.getY());
+                    samochod.jedzDo(cel);
+                }
+            });
         }
     }
 
@@ -184,17 +201,46 @@ public class SamochodController implements SamochodListener {
     @FXML
     private void onDriveButton() {
         if (samochod == null) return;
-        Pozycja cel = new Pozycja(300.0, 220.0);
-        samochod.getAktPozycja().przemiesc(cel, samochod.getAktPredkosc(), 0.5);
-        refresh();
+        samochod.jedzDo(new Pozycja(300.0, 220.0));
     }
 
-    // --- Zadanie dodatkowe: usuwanie samochodu z listy ---
+    // --- Dodawanie i usuwanie samochodu ---
+
+    @FXML
+    private void onAddCarButton() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("dodaj-samochod-view.fxml"));
+        Stage stage = new Stage();
+        stage.setScene(new Scene(loader.load()));
+        stage.setTitle("Dodaj nowy samochód");
+        DodajSamochodController ctrl = loader.getController();
+        ctrl.setMainController(this);
+        stage.show();
+    }
+
+    public void dodajSamochod(Samochod nowy) {
+        samochody.add(nowy);
+        if (carComboBox != null) {
+            carComboBox.getSelectionModel().select(nowy);
+        }
+        ustawAktywny(nowy);
+    }
+
+    public boolean czyIstniejeNrRejest(String nrRejest) {
+        for (Samochod s : samochody) {
+            if (s.getNrRejest().equalsIgnoreCase(nrRejest)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     @FXML
     private void onDeleteCarButton() {
         if (samochod == null) return;
-        samochody.remove(samochod);
+        Samochod doUsuniecia = samochod;
+        doUsuniecia.wylacz();
+        doUsuniecia.interrupt();
+        samochody.remove(doUsuniecia);
 
         if (!samochody.isEmpty()) {
             if (carComboBox != null) {
@@ -224,9 +270,10 @@ public class SamochodController implements SamochodListener {
 
         // 1. Dane ogólne samochodu
         setTextIfPresent(modelTextField, samochod.getModel());
-        setTextIfPresent(regNumberTextField, samochod.getNrRejest());
+        setTextIfPresent(plateTextField, samochod.getNrRejest());
         setTextIfPresent(weightTextField, String.format("%.1f", samochod.getWaga()));
         setTextIfPresent(speedTextField, String.format("%.1f", samochod.getAktPredkosc()));
+        setTextIfPresent(engineRunningTextField, samochod.isStanWlaczenia() ? "Włączony" : "Wyłączony");
 
         // 2. Komponent: Skrzynia biegów
         SkrzyniaBiegow skrzynia = samochod.getSkrzynia();
@@ -251,7 +298,7 @@ public class SamochodController implements SamochodListener {
     }
 
     private void aktualizujIkoneSamochodu() {
-        String sciezkaIkony = "/images/car.png";
+        String sciezkaIkony = "/images/car2.png";
         String modelLower = samochod.getModel().toLowerCase();
 
         if (modelLower.contains("ford")) {
@@ -260,12 +307,17 @@ public class SamochodController implements SamochodListener {
             sciezkaIkony = "/images/car1.png";
         }
 
+        if (sciezkaIkony.equals(aktualnaSciezkaIkony)) {
+            return;
+        }
+
         URL imageUrl = getClass().getResource(sciezkaIkony);
         if (imageUrl == null) {
-            imageUrl = getClass().getResource("/images/car.png");
+            imageUrl = getClass().getResource("/images/car1.png");
         }
         if (imageUrl != null) {
             carImageView.setImage(new Image(imageUrl.toExternalForm()));
+            aktualnaSciezkaIkony = sciezkaIkony;
         }
     }
 
@@ -283,7 +335,7 @@ public class SamochodController implements SamochodListener {
 
     private void wyczyscPola() {
         TextField[] wszystkiePola = {
-                modelTextField, regNumberTextField, weightTextField, speedTextField,
+                modelTextField, plateTextField, weightTextField, speedTextField, engineRunningTextField,
                 gearboxNameTextField, gearboxPriceTextField, gearboxWeightTextField, gearTextField,
                 engineNameTextField, enginePriceTextField, engineWeightTextField, rpmTextField,
                 clutchNameTextField, clutchPriceTextField, clutchWeightTextField, clutchStateTextField

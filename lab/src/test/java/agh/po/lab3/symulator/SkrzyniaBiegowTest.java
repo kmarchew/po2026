@@ -19,14 +19,14 @@ class SkrzyniaBiegowTest {
     }
 
     @Test
-    void testZmianaBieguBezSprzeglaZablokowana() throws SamochodException {
+    void testZmianaBieguBezSprzeglaZablokowana() {
         // Sprzęgło domyślnie jest zwolnione (false)
-        skrzynia.zwiekszBieg();
+        assertThrows(SamochodException.class, () -> skrzynia.zwiekszBieg());
         assertEquals(0, skrzynia.getAktBieg(), "Nie powinno dać się wrzucić biegu bez wciśnięcia sprzęgła");
     }
 
     @Test
-    void testZwiekszanieIZmniejszanieBiegowZeSprzeglem() {
+    void testZwiekszanieIZmniejszanieBiegowZeSprzeglem() throws SamochodException {
         sprzeglo.wcisnij();
 
         skrzynia.zwiekszBieg();
@@ -43,22 +43,23 @@ class SkrzyniaBiegowTest {
     }
 
     @Test
-    void testOgraniczeniaZakresuBiegow() {
+    void testOgraniczeniaZakresuBiegow() throws SamochodException {
         sprzeglo.wcisnij();
 
         // Próba redukcji poniżej 0
-        skrzynia.zmniejszBieg();
+        assertThrows(SamochodException.class, () -> skrzynia.zmniejszBieg());
         assertEquals(0, skrzynia.getAktBieg(), "Bieg nie może być mniejszy niż 0");
 
-        // Próba wrzucenia biegu wyższego niż iloscBiegow (5)
-        for (int i = 0; i < 10; i++) {
+        // Wrzucenie maksymalnego biegu (5) i próba wrzucenia kolejnego
+        for (int i = 0; i < 5; i++) {
             skrzynia.zwiekszBieg();
         }
+        assertThrows(SamochodException.class, () -> skrzynia.zwiekszBieg());
         assertEquals(5, skrzynia.getAktBieg(), "Bieg nie może przekroczyć maksymalnej liczby biegów");
     }
 
     @Test
-    void testZerujBieg() {
+    void testZerujBieg() throws SamochodException {
         sprzeglo.wcisnij();
         skrzynia.zwiekszBieg();
         skrzynia.zwiekszBieg();

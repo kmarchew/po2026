@@ -53,4 +53,15 @@ public class PozycjaTest {
         assertEquals(0.0, pozycja.getX(), 0.001);
         assertEquals(0.0, pozycja.getY(), 0.001);
     }
+
+    @Test
+    void testRownaZTolerancja() {
+        Pozycja p1 = new Pozycja(10.0, 20.0);
+        Pozycja p2 = new Pozycja(10.0005, 19.9996);
+        Pozycja p3 = new Pozycja(10.5, 20.0);
+
+        assertTrue(p1.rowna(p2));
+        assertFalse(p1.rowna(p3));
+        assertFalse(p1.rowna(null));
+    }
 }

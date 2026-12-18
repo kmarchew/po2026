@@ -3,7 +3,7 @@ package agh.po.symulator;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Samochod {
+public class Samochod extends Thread {
     private boolean stanWlaczenia;
     private String nrRejest;
     private String model;
@@ -11,18 +11,19 @@ public class Samochod {
     private Silnik silnik;
     private SkrzyniaBiegow skrzynia;
     private Pozycja aktualnaPozycja;
+    private volatile Pozycja cel;
 
     private final List<SamochodListener> listeners = new ArrayList<>();
 
-    public void addListener(SamochodListener l) {
+    public synchronized void addListener(SamochodListener l) {
         listeners.add(l);
     }
 
-    public void removeListener(SamochodListener l) {
+    public synchronized void removeListener(SamochodListener l) {
         listeners.remove(l);
     }
 
-    private void notifyListeners() {
+    private synchronized void notifyListeners() {
         for (SamochodListener l : listeners) {
             l.update();
         }
@@ -36,6 +37,8 @@ public class Samochod {
         this.skrzynia = skrzynia;
         this.aktualnaPozycja = aktualnaPozycja;
         this.stanWlaczenia = false;
+        setDaemon(true);
+        start();
     }
 
     public void wlacz() {
@@ -86,16 +89,32 @@ public class Samochod {
         notifyListeners();
     }
 
-    public void jedzDo(Pozycja cel) {
-        if (!stanWlaczenia || skrzynia.getAktBieg() == 0) {
-            System.out.println("Samochód nie może ruszyć (silnik wyłączony lub skrzynia na luzie).");
-            return;
+    public void jedzDo(Pozycja nowyCel) {
+        this.cel = nowyCel;
+    }
+
+    @Override
+    public void run() {
+        double dt = 0.1;
+        while (!isInterrupted()) {
+            Pozycja docelowa = cel;
+            if (docelowa != null && !aktualnaPozycja.rowna(docelowa)) {
+                double predkosc = getAktPredkosc();
+                if (predkosc > 0) {
+                    aktualnaPozycja.przemiesc(docelowa, predkosc, dt);
+                    notifyListeners();
+                }
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                return;
+            }
         }
-        double deltaX = cel.getX() - aktualnaPozycja.getX();
-        double deltaY = cel.getY() - aktualnaPozycja.getY();
-        aktualnaPozycja.aktualizujPozycje(deltaX, deltaY);
-        System.out.println("Samochód " + model + " dojechał do pozycji: " + aktualnaPozycja.getPozycja());
-        notifyListeners();
+    }
+
+    public boolean isStanWlaczenia() {
+        return stanWlaczenia;
     }
 
     public double getWaga() {

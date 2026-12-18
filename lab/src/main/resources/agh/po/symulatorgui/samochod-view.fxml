@@ -143,14 +143,14 @@
                 </padding>
                 <Label text="POJAZD:" styleClass="top-bar-label"/>
                 <ComboBox fx:id="carComboBox" prefWidth="190"/>
-                <Button fx:id="addCarButton" text="+ Dodaj nowy" styleClass="btn-accent"/>
-                <Button fx:id="removeCarButton" text="Usuń" styleClass="btn-stop"/>
+                <Button fx:id="addCarButton" onAction="#onAddCarButton" text="+ Dodaj nowy" styleClass="btn-accent"/>
+                <Button fx:id="removeCarButton" onAction="#onDeleteCarButton" text="Usuń" styleClass="btn-stop"/>
             </HBox>
 
             <VBox VBox.vgrow="ALWAYS" styleClass="map-container">
                 <Pane fx:id="mapPane" VBox.vgrow="ALWAYS" styleClass="map-canvas">
                     <Label text="MAPA SYMULACJI" layoutX="14" layoutY="14" styleClass="map-badge"/>
-                    <ImageView fx:id="carImageView" layoutX="48" layoutY="64" fitWidth="100" fitHeight="1000" preserveRatio="true">
+                    <ImageView fx:id="carImageView" layoutX="0" layoutY="0" fitWidth="100" fitHeight="1000" preserveRatio="true">
                         <image>
                             <Image url="@/images/car1.png"/>
                         </image>
